@@ -28,3 +28,18 @@ def list_colis(
     service: ColisService = Depends(get_colis_service),
 ) -> Page[ColisResponse]:
     return service.list(params, filters)
+
+
+from app.modules.colis.schemas import ColisCreate, ColisFilters, ColisResponse, ColisUpdate
+
+
+@router.patch("/{colis_id}", response_model=ColisResponse, summary="Modifier un colis")
+def update_colis(
+    colis_id: int, data: ColisUpdate, service: ColisService = Depends(get_colis_service)
+) -> ColisResponse:
+    return service.update(colis_id, data)
+
+
+@router.delete("/{colis_id}", status_code=status.HTTP_204_NO_CONTENT, summary="Supprimer un colis")
+def delete_colis(colis_id: int, service: ColisService = Depends(get_colis_service)) -> None:
+    service.delete(colis_id)

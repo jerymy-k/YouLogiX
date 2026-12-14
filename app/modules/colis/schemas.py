@@ -41,3 +41,12 @@ class ColisFilters:
         self.zone_id = zone_id
         self.ville_destination = ville_destination
         self.priorite = priorite
+
+
+class ColisUpdate(BaseModel):
+    description: str | None = Field(None, min_length=3, max_length=255)
+    poids: float | None = Field(None, gt=0, le=1000)
+    ville_destination: str | None = Field(None, min_length=2, max_length=100)
+    destinataire_id: int | None = Field(None, gt=0)
+    zone_id: int | None = Field(None, gt=0)
+    priorite: PrioriteColis | None = None

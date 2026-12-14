@@ -40,3 +40,13 @@ class ColisRepository:
         if filters.priorite is not None:
             stmt = stmt.where(Colis.priorite == filters.priorite)
         return paginate(self.db, stmt, Colis, params, ALLOWED_SORT)
+
+    def update(self, colis: Colis, data: dict) -> Colis:
+        for key, value in data.items():
+            setattr(colis, key, value)
+        self.db.flush()
+        return colis
+
+    def delete(self, colis: Colis) -> None:
+        self.db.delete(colis)
+        self.db.flush()

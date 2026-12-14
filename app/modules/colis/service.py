@@ -15,8 +15,14 @@ from app.modules.destinataire.repository import DestinataireRepository
 from app.modules.historique.models import HistoriqueStatut
 from app.modules.historique.repository import HistoriqueRepository
 from app.modules.zone.repository import ZoneRepository
+from app.core.exceptions import ConflictException, NotFoundException
+from app.modules.colis.models import Colis, StatutColis
+from app.modules.colis.schemas import ColisCreate, ColisFilters, ColisResponse, ColisUpdate
 
 logger = logging.getLogger(__name__)
+
+EDITABLE_STATUTS = {StatutColis.CREE, StatutColis.COLLECTE, StatutColis.EN_STOCK}
+DELETABLE_STATUTS = {StatutColis.CREE}
 
 
 class ColisService:
@@ -80,6 +86,43 @@ class ColisService:
     def list(self, params: PaginationParams, filters: ColisFilters) -> Page[ColisResponse]:
         items, total = self.repository.list(params, filters)
         return build_page([to_colis_response(c) for c in items], total, params)
+
+    def update(self, colis_id: int, data: ColisUpdate) -> ColisResponse:
+        colis = self._get_or_404(colis_id)
+        if colis.statut not in EDITABLE_STATUTS:
+            raise ConflictException(
+                f"Colis {colis_id} en statut '{colis.statut.value}', modification impossible"
+            )
+        changes = data.model_dump(exclude_unset=True)
+        if "destinataire_id" in changes and (
+            self.destinataire_repository.get_by_id(changes["destinataire_id"]) is None
+        ):
+            raise NotFoundException(f"Destinataire {changes['destinataire_id']} introuvable")
+        if "zone_id" in changes and self.zone_repository.get_by_id(changes["zone_id"]) is None:
+            raise NotFoundException(f"Zone {changes['zone_id']} introuvable")
+        try:
+            colis = self.repository.update(colis, changes)
+            self.repository.commit()
+        except Exception:
+            self.repository.rollback()
+            raise
+        self.repository.refresh(colis)
+        logger.info("Colis modifié: id=%s champs=%s", colis.id, list(changes))
+        return to_colis_response(colis)
+
+    def delete(self, colis_id: int) -> None:
+        colis = self._get_or_404(colis_id)
+        if colis.statut not in DELETABLE_STATUTS:
+            raise ConflictException(
+                f"Colis {colis_id} en statut '{colis.statut.value}', suppression impossible"
+            )
+        try:
+            self.repository.delete(colis)
+            self.repository.commit()
+        except Exception:
+            self.repository.rollback()
+            raise
+        logger.info("Colis supprimé: id=%s", colis_id)
 
 
 def get_colis_service(db: Session = Depends(get_db)) -> ColisService:
