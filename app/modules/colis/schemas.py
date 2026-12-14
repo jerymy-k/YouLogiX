@@ -1,6 +1,7 @@
 from pydantic import BaseModel, ConfigDict, Field
 
-from app.modules.colis.models import StatutColis
+from app.modules.colis.models import StatutColis , PrioriteColis
+from fastapi import Query
 
 
 class ColisCreate(BaseModel):
@@ -10,7 +11,7 @@ class ColisCreate(BaseModel):
     client_expediteur_id: int = Field(..., gt=0, examples=[1])
     destinataire_id: int = Field(..., gt=0, examples=[1])
     zone_id: int = Field(..., gt=0, examples=[1])
-
+    priorite: PrioriteColis = PrioriteColis.NORMALE
 
 class ColisResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
@@ -24,3 +25,17 @@ class ColisResponse(BaseModel):
     client_expediteur_id: int
     destinataire_id: int
     zone_id: int
+    priorite: PrioriteColis
+
+class ColisFilters:
+    def __init__(
+        self,
+        statut: StatutColis | None = Query(None, description="Filtrer par statut"),
+        zone_id: int | None = Query(None, gt=0, description="Filtrer par zone"),
+        ville_destination: str | None = Query(None, description="Filtrer par ville (partiel)"),
+        priorite: PrioriteColis | None = Query(None, description="Filtrer par priorité"),
+    ) -> None:
+        self.statut = statut
+        self.zone_id = zone_id
+        self.ville_destination = ville_destination
+        self.priorite = priorite

@@ -20,6 +20,9 @@ statut_enum = Enum(
     values_callable=lambda e: [m.value for m in e],
 )
 
+class PrioriteColis(str, enum.Enum):
+    NORMALE = "normale"
+    URGENTE = "urgente"
 
 class Colis(Base):
     __tablename__ = "colis"
@@ -40,3 +43,10 @@ class Colis(Base):
         ForeignKey("destinataires.id"), index=True
     )
     zone_id: Mapped[int] = mapped_column(ForeignKey("zones.id"), index=True)
+    priorite: Mapped[PrioriteColis] = mapped_column(
+        Enum(PrioriteColis, name="priorite_colis", values_callable=lambda e: [m.value for m in e]),
+        default=PrioriteColis.NORMALE,
+        server_default=PrioriteColis.NORMALE.value,
+        index=True,
+    )
+

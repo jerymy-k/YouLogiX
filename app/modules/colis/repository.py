@@ -1,6 +1,11 @@
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.core.pagination import PaginationParams, paginate
 from app.modules.colis.models import Colis
+from app.modules.colis.schemas import ColisFilters
+
+ALLOWED_SORT = {"id", "poids", "statut", "ville_destination", "zone_id", "priorite"}
 
 
 class ColisRepository:
@@ -23,3 +28,17 @@ class ColisRepository:
 
     def refresh(self, colis: Colis) -> None:
         self.db.refresh(colis)
+
+    def list(
+        self, params: PaginationParams, filters: ColisFilters
+    ) -> tuple[list[Colis], int]:
+        stmt = select(Colis)
+        if filters.statut is not None:
+            stmt = stmt.where(Colis.statut == filters.statut)
+        if filters.zone_id is not None:
+            stmt = stmt.where(Colis.zone_id == filters.zone_id)
+        if filters.ville_destination:
+            stmt = stmt.where(Colis.ville_destination.ilike(f"%{filters.ville_destination}%"))
+        if filters.priorite is not None:
+            stmt = stmt.where(Colis.priorite == filters.priorite)
+        return paginate(self.db, stmt, Colis, params, ALLOWED_SORT)

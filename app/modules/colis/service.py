@@ -14,6 +14,8 @@ from app.modules.destinataire.repository import DestinataireRepository
 from app.modules.historique.models import HistoriqueStatut
 from app.modules.historique.repository import HistoriqueRepository
 from app.modules.zone.repository import ZoneRepository
+from app.core.pagination import Page, PaginationParams, build_page
+from app.modules.colis.schemas import ColisFilters
 
 logger = logging.getLogger(__name__)
 
@@ -72,7 +74,10 @@ class ColisService:
             colis.id, colis.client_expediteur_id, colis.destinataire_id, colis.zone_id,
         )
         return to_colis_response(colis)
-
+    
+    def list(self, params: PaginationParams, filters: ColisFilters) -> Page[ColisResponse]:
+        items, total = self.repository.list(params, filters)
+        return build_page([to_colis_response(c) for c in items], total, params)
 
 def get_colis_service(db: Session = Depends(get_db)) -> ColisService:
     return ColisService(
