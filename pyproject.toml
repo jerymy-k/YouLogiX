@@ -1,7 +1,7 @@
 [project]
 name = "youlogix"
 version = "0.1.0"
-description = "Add your description here"
+description = "YouExpress - API REST de gestion de livraison de colis (FastAPI)"
 readme = "README.md"
 authors = [
     { name = "jerymy-k", email = "karimimoha0@gmail.com" }
@@ -17,10 +17,3 @@ dependencies = [
     "sqlalchemy>=2.1.10",
     "uvicorn[standard]>=0.56.0",
 ]
-
-[project.scripts]
-youlogix = "youlogix:main"
-
-[build-system]
-requires = ["uv_build>=0.12.13,<0.13.0"]
-build-backend = "uv_build"

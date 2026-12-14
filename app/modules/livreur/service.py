@@ -40,7 +40,7 @@ class LivreurService:
         search: str | None = None,
     ) -> Page[LivreurResponse]:
         items, total = self.repository.list(params, zone_id, search)
-        return build_page([to_livreur_response(l) for l in items], total, params)
+        return build_page([to_livreur_response(livreur) for livreur in items], total, params)
 
     def create(self, data: LivreurCreate) -> LivreurResponse:
         self._ensure_zone_exists(data.zone_assignee_id)

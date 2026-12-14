@@ -11,8 +11,12 @@ from app.modules.destinataire.service import DestinataireService, get_destinatai
 router = APIRouter(prefix="/destinataires", tags=["Destinataires"])
 
 
-@router.post("", response_model=DestinataireResponse, status_code=status.HTTP_201_CREATED,
-             summary="Créer un destinataire")
+@router.post(
+    "",
+    response_model=DestinataireResponse,
+    status_code=status.HTTP_201_CREATED,
+    summary="Créer un destinataire",
+)
 def create_destinataire(
     data: DestinataireCreate,
     service: DestinataireService = Depends(get_destinataire_service),
@@ -29,8 +33,9 @@ def list_destinataires(
     return service.list(params, search)
 
 
-@router.get("/{destinataire_id}", response_model=DestinataireResponse,
-            summary="Détail d'un destinataire")
+@router.get(
+    "/{destinataire_id}", response_model=DestinataireResponse, summary="Détail d'un destinataire"
+)
 def get_destinataire(
     destinataire_id: int,
     service: DestinataireService = Depends(get_destinataire_service),
@@ -38,8 +43,9 @@ def get_destinataire(
     return service.get(destinataire_id)
 
 
-@router.patch("/{destinataire_id}", response_model=DestinataireResponse,
-              summary="Modifier un destinataire")
+@router.patch(
+    "/{destinataire_id}", response_model=DestinataireResponse, summary="Modifier un destinataire"
+)
 def update_destinataire(
     destinataire_id: int,
     data: DestinataireUpdate,
@@ -48,8 +54,11 @@ def update_destinataire(
     return service.update(destinataire_id, data)
 
 
-@router.delete("/{destinataire_id}", status_code=status.HTTP_204_NO_CONTENT,
-               summary="Supprimer un destinataire")
+@router.delete(
+    "/{destinataire_id}",
+    status_code=status.HTTP_204_NO_CONTENT,
+    summary="Supprimer un destinataire",
+)
 def delete_destinataire(
     destinataire_id: int,
     service: DestinataireService = Depends(get_destinataire_service),

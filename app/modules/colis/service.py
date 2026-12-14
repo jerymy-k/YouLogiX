@@ -4,18 +4,17 @@ from fastapi import Depends
 from sqlalchemy.orm import Session
 
 from app.core.exceptions import NotFoundException
+from app.core.pagination import Page, PaginationParams, build_page
 from app.db.session import get_db
 from app.modules.client.repository import ClientRepository
 from app.modules.colis.mapper import to_colis_model, to_colis_response
 from app.modules.colis.models import Colis
 from app.modules.colis.repository import ColisRepository
-from app.modules.colis.schemas import ColisCreate, ColisResponse
+from app.modules.colis.schemas import ColisCreate, ColisFilters, ColisResponse
 from app.modules.destinataire.repository import DestinataireRepository
 from app.modules.historique.models import HistoriqueStatut
 from app.modules.historique.repository import HistoriqueRepository
 from app.modules.zone.repository import ZoneRepository
-from app.core.pagination import Page, PaginationParams, build_page
-from app.modules.colis.schemas import ColisFilters
 
 logger = logging.getLogger(__name__)
 
@@ -71,13 +70,17 @@ class ColisService:
         self.repository.refresh(colis)
         logger.info(
             "Colis créé: id=%s client=%s destinataire=%s zone=%s",
-            colis.id, colis.client_expediteur_id, colis.destinataire_id, colis.zone_id,
+            colis.id,
+            colis.client_expediteur_id,
+            colis.destinataire_id,
+            colis.zone_id,
         )
         return to_colis_response(colis)
-    
+
     def list(self, params: PaginationParams, filters: ColisFilters) -> Page[ColisResponse]:
         items, total = self.repository.list(params, filters)
         return build_page([to_colis_response(c) for c in items], total, params)
+
 
 def get_colis_service(db: Session = Depends(get_db)) -> ColisService:
     return ColisService(

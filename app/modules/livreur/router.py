@@ -7,8 +7,12 @@ from app.modules.livreur.service import LivreurService, get_livreur_service
 router = APIRouter(prefix="/livreurs", tags=["Livreurs"])
 
 
-@router.post("", response_model=LivreurResponse, status_code=status.HTTP_201_CREATED,
-             summary="Créer un livreur")
+@router.post(
+    "",
+    response_model=LivreurResponse,
+    status_code=status.HTTP_201_CREATED,
+    summary="Créer un livreur",
+)
 def create_livreur(
     data: LivreurCreate, service: LivreurService = Depends(get_livreur_service)
 ) -> LivreurResponse:
@@ -39,7 +43,8 @@ def update_livreur(
     return service.update(livreur_id, data)
 
 
-@router.delete("/{livreur_id}", status_code=status.HTTP_204_NO_CONTENT,
-               summary="Supprimer un livreur")
+@router.delete(
+    "/{livreur_id}", status_code=status.HTTP_204_NO_CONTENT, summary="Supprimer un livreur"
+)
 def delete_livreur(livreur_id: int, service: LivreurService = Depends(get_livreur_service)) -> None:
     service.delete(livreur_id)

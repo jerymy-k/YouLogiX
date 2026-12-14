@@ -42,7 +42,11 @@ class ZoneService:
     def update(self, zone_id: int, data: ZoneUpdate) -> ZoneResponse:
         zone = self._get_or_404(zone_id)
         changes = data.model_dump(exclude_unset=True)
-        if "nom" in changes and changes["nom"] != zone.nom and self.repository.get_by_nom(changes["nom"]):
+        if (
+            "nom" in changes
+            and changes["nom"] != zone.nom
+            and self.repository.get_by_nom(changes["nom"])
+        ):
             raise ConflictException(f"La zone '{changes['nom']}' existe déjà")
         zone = self.repository.update(zone, changes)
         logger.info("Zone modifiée: id=%s", zone.id)
@@ -54,7 +58,7 @@ class ZoneService:
             self.repository.delete(zone)
         except IntegrityError:
             self.repository.db.rollback()
-            raise ConflictException("Zone utilisée par des colis, suppression impossible")
+            raise ConflictException("Zone utilisée par des colis, suppression impossible") from None
         logger.info("Zone supprimée: id=%s", zone_id)
 
 

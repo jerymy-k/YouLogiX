@@ -7,8 +7,9 @@ from app.modules.zone.service import ZoneService, get_zone_service
 router = APIRouter(prefix="/zones", tags=["Zones"])
 
 
-@router.post("", response_model=ZoneResponse, status_code=status.HTTP_201_CREATED,
-             summary="Créer une zone")
+@router.post(
+    "", response_model=ZoneResponse, status_code=status.HTTP_201_CREATED, summary="Créer une zone"
+)
 def create_zone(data: ZoneCreate, service: ZoneService = Depends(get_zone_service)) -> ZoneResponse:
     return service.create(data)
 

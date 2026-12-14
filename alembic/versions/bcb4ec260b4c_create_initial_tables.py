@@ -7,9 +7,9 @@ Create Date: 2026-12-14 11:52:54.981729
 """
 from typing import Sequence, Union
 
-from alembic import op
 import sqlalchemy as sa
 
+from alembic import op
 
 # revision identifiers, used by Alembic.
 revision: str = 'bcb4ec260b4c'
@@ -109,4 +109,5 @@ def downgrade() -> None:
     op.drop_table('zones')
     op.drop_table('destinataires')
     op.drop_table('clients_expediteurs')
+    sa.Enum(name='statut_colis').drop(op.get_bind(), checkfirst=True)
     # ### end Alembic commands ###

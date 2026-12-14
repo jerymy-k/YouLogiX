@@ -29,9 +29,7 @@ class ColisRepository:
     def refresh(self, colis: Colis) -> None:
         self.db.refresh(colis)
 
-    def list(
-        self, params: PaginationParams, filters: ColisFilters
-    ) -> tuple[list[Colis], int]:
+    def list(self, params: PaginationParams, filters: ColisFilters) -> tuple[list[Colis], int]:
         stmt = select(Colis)
         if filters.statut is not None:
             stmt = stmt.where(Colis.statut == filters.statut)

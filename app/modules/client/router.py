@@ -7,8 +7,12 @@ from app.modules.client.service import ClientService, get_client_service
 router = APIRouter(prefix="/clients", tags=["Clients expéditeurs"])
 
 
-@router.post("", response_model=ClientResponse, status_code=status.HTTP_201_CREATED,
-             summary="Créer un client expéditeur")
+@router.post(
+    "",
+    response_model=ClientResponse,
+    status_code=status.HTTP_201_CREATED,
+    summary="Créer un client expéditeur",
+)
 def create_client(
     data: ClientCreate, service: ClientService = Depends(get_client_service)
 ) -> ClientResponse:
@@ -25,7 +29,9 @@ def list_clients(
 
 
 @router.get("/{client_id}", response_model=ClientResponse, summary="Détail d'un client")
-def get_client(client_id: int, service: ClientService = Depends(get_client_service)) -> ClientResponse:
+def get_client(
+    client_id: int, service: ClientService = Depends(get_client_service)
+) -> ClientResponse:
     return service.get(client_id)
 
 
@@ -36,6 +42,8 @@ def update_client(
     return service.update(client_id, data)
 
 
-@router.delete("/{client_id}", status_code=status.HTTP_204_NO_CONTENT, summary="Supprimer un client")
+@router.delete(
+    "/{client_id}", status_code=status.HTTP_204_NO_CONTENT, summary="Supprimer un client"
+)
 def delete_client(client_id: int, service: ClientService = Depends(get_client_service)) -> None:
     service.delete(client_id)

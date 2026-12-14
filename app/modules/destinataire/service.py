@@ -63,7 +63,7 @@ class DestinataireService:
             self.repository.delete(destinataire)
         except IntegrityError:
             self.repository.db.rollback()
-            raise ConflictException("Ce destinataire a des colis, suppression impossible")
+            raise ConflictException("Ce destinataire a des colis, suppression impossible") from None
         logger.info("Destinataire supprimé: id=%s", destinataire_id)
 
 
