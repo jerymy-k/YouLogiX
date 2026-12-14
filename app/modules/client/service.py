@@ -56,7 +56,7 @@ class ClientService:
         try:
             self.repository.delete(client)
         except IntegrityError:
-            self.repository.db.rollback()
+            self.repository.rollback()
             raise ConflictException("Ce client a des colis, suppression impossible") from None
         logger.info("Client expéditeur supprimé: id=%s", client_id)
 

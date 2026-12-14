@@ -1,17 +1,17 @@
-from fastapi import APIRouter, Depends, status
+from fastapi import APIRouter, Depends, Query, status
 
 from app.core.pagination import Page, PaginationParams
 from app.core.responses import CONFLICT, NOT_FOUND, VALIDATION
+from app.modules.colis.models import StatutColis
 from app.modules.colis.schemas import (
     ColisAssign,
     ColisCreate,
     ColisFilters,
+    ColisLivreurResponse,
     ColisResponse,
     ColisStatutUpdate,
     ColisUpdate,
     EtatColis,
-    Query,
-    StatutColis,
 )
 from app.modules.colis.service import ColisService, get_colis_service
 
@@ -112,3 +112,17 @@ def list_colis_destinataire(
     service: ColisService = Depends(get_colis_service),
 ) -> Page[ColisResponse]:
     return service.list_by_destinataire(destinataire_id, params, statut, etat)
+
+
+@router.get(
+    "/livreur/{livreur_id}",
+    response_model=Page[ColisLivreurResponse],
+    summary="Colis assignés à un livreur (avec zones)",
+)
+def list_colis_livreur(
+    livreur_id: int,
+    params: PaginationParams = Depends(),
+    statut: StatutColis | None = Query(None, description="Filtrer par statut"),
+    service: ColisService = Depends(get_colis_service),
+) -> Page[ColisLivreurResponse]:
+    return service.list_by_livreur(livreur_id, params, statut)

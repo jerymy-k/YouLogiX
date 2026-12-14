@@ -48,3 +48,6 @@ class DestinataireRepository:
     def delete(self, destinataire: Destinataire) -> None:
         self.db.delete(destinataire)
         self.db.commit()
+
+    def rollback(self) -> None:
+        self.db.rollback()

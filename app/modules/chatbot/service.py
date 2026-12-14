@@ -16,7 +16,8 @@ logger = logging.getLogger(__name__)
 
 CONTEXT = """[Contexte YouExpress] Société marocaine de livraison de colis. \
 Statuts dans l'ordre : créé (demande enregistrée), collecté (récupéré chez l'expéditeur), \
-en stock (dans notre entrepôt), en transit (en route vers la ville), livré (remis au destinataire). \
+en stock (dans notre entrepôt), en transit (en route vers la ville), \
+livré (remis au destinataire). \
 Priorité : normale ou urgente. Ne jamais inventer de numéro de colis ou de date.
 
 Question du client : """

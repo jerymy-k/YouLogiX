@@ -57,7 +57,7 @@ class ZoneService:
         try:
             self.repository.delete(zone)
         except IntegrityError:
-            self.repository.db.rollback()
+            self.repository.rollback()
             raise ConflictException("Zone utilisée par des colis, suppression impossible") from None
         logger.info("Zone supprimée: id=%s", zone_id)
 

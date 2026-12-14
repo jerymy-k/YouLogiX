@@ -39,3 +39,6 @@ class ZoneRepository:
     def delete(self, zone: Zone) -> None:
         self.db.delete(zone)
         self.db.commit()
+
+    def rollback(self) -> None:
+        self.db.rollback()

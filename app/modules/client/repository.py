@@ -48,3 +48,6 @@ class ClientRepository:
     def delete(self, client: ClientExpediteur) -> None:
         self.db.delete(client)
         self.db.commit()
+
+    def rollback(self) -> None:
+        self.db.rollback()
