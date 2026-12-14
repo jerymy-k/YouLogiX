@@ -1,0 +1,26 @@
+from pydantic import BaseModel, ConfigDict, Field
+
+from app.modules.colis.models import StatutColis
+
+
+class ColisCreate(BaseModel):
+    description: str = Field(..., min_length=3, max_length=255, examples=["Carton de livres"])
+    poids: float = Field(..., gt=0, le=1000, description="Poids en kg", examples=[2.5])
+    ville_destination: str = Field(..., min_length=2, max_length=100, examples=["Casablanca"])
+    client_expediteur_id: int = Field(..., gt=0, examples=[1])
+    destinataire_id: int = Field(..., gt=0, examples=[1])
+    zone_id: int = Field(..., gt=0, examples=[1])
+
+
+class ColisResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    description: str
+    poids: float
+    statut: StatutColis
+    ville_destination: str
+    livreur_id: int | None
+    client_expediteur_id: int
+    destinataire_id: int
+    zone_id: int
