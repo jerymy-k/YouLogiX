@@ -3,11 +3,15 @@ from sqlalchemy import text
 from sqlalchemy.orm import Session
 
 from app.core.config import get_settings
+from app.core.exceptions import register_exception_handlers
+from app.core.logging import setup_logging
 from app.db.session import get_db
 
 settings = get_settings()
+setup_logging()
 
 app = FastAPI(title=settings.APP_NAME, version="0.1.0", debug=settings.DEBUG)
+register_exception_handlers(app)
 
 
 @app.get("/health", tags=["Health"])
