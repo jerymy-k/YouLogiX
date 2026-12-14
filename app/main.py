@@ -6,6 +6,7 @@ from app.core.config import get_settings
 from app.core.exceptions import register_exception_handlers
 from app.core.logging import setup_logging
 from app.db.session import get_db
+from app.modules.chatbot.router import router as chatbot_router
 from app.modules.client.router import router as client_router
 from app.modules.colis.router import router as colis_router
 from app.modules.destinataire.router import router as destinataire_router
@@ -24,6 +25,7 @@ app.include_router(destinataire_router)
 app.include_router(livreur_router)
 app.include_router(colis_router)
 app.include_router(historique_router)
+app.include_router(chatbot_router)
 
 
 @app.get("/health", tags=["Health"])
