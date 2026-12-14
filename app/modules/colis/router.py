@@ -86,3 +86,18 @@ def list_colis_client(
     service: ColisService = Depends(get_colis_service),
 ) -> Page[ColisResponse]:
     return service.list_by_client(client_id, params, statut, etat)
+
+
+@router.get(
+    "/destinataire/{destinataire_id}",
+    response_model=Page[ColisResponse],
+    summary="Colis destinés à un destinataire (suivi du statut)",
+)
+def list_colis_destinataire(
+    destinataire_id: int,
+    params: PaginationParams = Depends(),
+    etat: EtatColis | None = Query(None, description="en_cours ou livre"),
+    statut: StatutColis | None = Query(None, description="Filtrer par statut exact"),
+    service: ColisService = Depends(get_colis_service),
+) -> Page[ColisResponse]:
+    return service.list_by_destinataire(destinataire_id, params, statut, etat)

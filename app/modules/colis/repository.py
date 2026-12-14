@@ -74,3 +74,19 @@ class ColisRepository:
         elif etat == EtatColis.EN_COURS:
             stmt = stmt.where(Colis.statut != StatutColis.LIVRE)
         return paginate(self.db, stmt, Colis, params, ALLOWED_SORT)
+
+    def list_by_destinataire(
+        self,
+        destinataire_id: int,
+        params: PaginationParams,
+        statut: StatutColis | None = None,
+        etat: EtatColis | None = None,
+    ) -> tuple[list[Colis], int]:
+        stmt = select(Colis).where(Colis.destinataire_id == destinataire_id)
+        if statut is not None:
+            stmt = stmt.where(Colis.statut == statut)
+        if etat == EtatColis.LIVRE:
+            stmt = stmt.where(Colis.statut == StatutColis.LIVRE)
+        elif etat == EtatColis.EN_COURS:
+            stmt = stmt.where(Colis.statut != StatutColis.LIVRE)
+        return paginate(self.db, stmt, Colis, params, ALLOWED_SORT)

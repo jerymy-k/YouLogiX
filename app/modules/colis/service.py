@@ -236,6 +236,18 @@ class ColisService:
         items, total = self.repository.list_by_client(client_id, params, statut, etat)
         return build_page([to_colis_response(c) for c in items], total, params)
 
+    def list_by_destinataire(
+        self,
+        destinataire_id: int,
+        params: PaginationParams,
+        statut: StatutColis | None = None,
+        etat: EtatColis | None = None,
+    ) -> Page[ColisResponse]:
+        if self.destinataire_repository.get_by_id(destinataire_id) is None:
+            raise NotFoundException(f"Destinataire {destinataire_id} introuvable")
+        items, total = self.repository.list_by_destinataire(destinataire_id, params, statut, etat)
+        return build_page([to_colis_response(c) for c in items], total, params)
+
 
 def get_colis_service(db: Session = Depends(get_db)) -> ColisService:
     return ColisService(
