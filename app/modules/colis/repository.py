@@ -3,7 +3,7 @@ from sqlalchemy.orm import Session, joinedload
 
 from app.core.pagination import PaginationParams, paginate
 from app.modules.colis.models import Colis, StatutColis
-from app.modules.colis.schemas import ColisFilters
+from app.modules.colis.schemas import ColisFilters, EtatColis
 
 ALLOWED_SORT = {"id", "poids", "statut", "ville_destination", "zone_id", "priorite"}
 
@@ -57,4 +57,20 @@ class ColisRepository:
         stmt = select(Colis).options(joinedload(Colis.zone)).where(Colis.livreur_id == livreur_id)
         if statut is not None:
             stmt = stmt.where(Colis.statut == statut)
+        return paginate(self.db, stmt, Colis, params, ALLOWED_SORT)
+
+    def list_by_client(
+        self,
+        client_id: int,
+        params: PaginationParams,
+        statut: StatutColis | None = None,
+        etat: EtatColis | None = None,
+    ) -> tuple[list[Colis], int]:
+        stmt = select(Colis).where(Colis.client_expediteur_id == client_id)
+        if statut is not None:
+            stmt = stmt.where(Colis.statut == statut)
+        if etat == EtatColis.LIVRE:
+            stmt = stmt.where(Colis.statut == StatutColis.LIVRE)
+        elif etat == EtatColis.EN_COURS:
+            stmt = stmt.where(Colis.statut != StatutColis.LIVRE)
         return paginate(self.db, stmt, Colis, params, ALLOWED_SORT)

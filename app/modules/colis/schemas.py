@@ -1,3 +1,5 @@
+import enum
+
 from fastapi import Query
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -64,3 +66,8 @@ class ColisStatutUpdate(BaseModel):
 
 class ColisLivreurResponse(ColisResponse):
     zone: ZoneResponse
+
+
+class EtatColis(str, enum.Enum):
+    EN_COURS = "en_cours"
+    LIVRE = "livre"

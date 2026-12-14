@@ -8,6 +8,9 @@ from app.modules.colis.schemas import (
     ColisResponse,
     ColisStatutUpdate,
     ColisUpdate,
+    EtatColis,
+    Query,
+    StatutColis,
 )
 from app.modules.colis.service import ColisService, get_colis_service
 
@@ -68,3 +71,18 @@ def change_statut_colis(
     colis_id: int, data: ColisStatutUpdate, service: ColisService = Depends(get_colis_service)
 ) -> ColisResponse:
     return service.change_statut(colis_id, data)
+
+
+@router.get(
+    "/client/{client_id}",
+    response_model=Page[ColisResponse],
+    summary="Colis d'un client expéditeur (en cours / livrés)",
+)
+def list_colis_client(
+    client_id: int,
+    params: PaginationParams = Depends(),
+    etat: EtatColis | None = Query(None, description="en_cours ou livre"),
+    statut: StatutColis | None = Query(None, description="Filtrer par statut exact"),
+    service: ColisService = Depends(get_colis_service),
+) -> Page[ColisResponse]:
+    return service.list_by_client(client_id, params, statut, etat)

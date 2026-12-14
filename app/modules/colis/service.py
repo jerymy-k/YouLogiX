@@ -26,6 +26,7 @@ from app.modules.colis.schemas import (
     ColisResponse,
     ColisStatutUpdate,
     ColisUpdate,
+    EtatColis,  # add to the existing import
 )
 from app.modules.destinataire.repository import DestinataireRepository
 from app.modules.historique.models import HistoriqueStatut
@@ -222,6 +223,18 @@ class ColisService:
             raise NotFoundException(f"Livreur {livreur_id} introuvable")
         items, total = self.repository.list_by_livreur(livreur_id, params, statut)
         return build_page([to_colis_livreur_response(c) for c in items], total, params)
+
+    def list_by_client(
+        self,
+        client_id: int,
+        params: PaginationParams,
+        statut: StatutColis | None = None,
+        etat: EtatColis | None = None,
+    ) -> Page[ColisResponse]:
+        if self.client_repository.get_by_id(client_id) is None:
+            raise NotFoundException(f"Client expéditeur {client_id} introuvable")
+        items, total = self.repository.list_by_client(client_id, params, statut, etat)
+        return build_page([to_colis_response(c) for c in items], total, params)
 
 
 def get_colis_service(db: Session = Depends(get_db)) -> ColisService:
