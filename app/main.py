@@ -10,6 +10,7 @@ from app.db.session import get_db
 from app.modules.zone.router import router as zone_router
 from app.modules.client.router import router as client_router
 from app.modules.destinataire.router import router as destinataire_router
+from app.modules.livreur.router import router as livreur_router
 
 
 settings = get_settings()
@@ -20,6 +21,7 @@ register_exception_handlers(app)
 app.include_router(zone_router)
 app.include_router(client_router)
 app.include_router(destinataire_router)
+app.include_router(livreur_router)
 
 @app.get("/health", tags=["Health"])
 def health(db: Session = Depends(get_db)) -> dict[str, str]:
