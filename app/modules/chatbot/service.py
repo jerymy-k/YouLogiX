@@ -1,13 +1,18 @@
+import logging
 import re
+import time
 from collections.abc import AsyncGenerator
 
 import httpx
 from fastapi import Depends
 
 from app.core.config import Settings, get_settings
+from app.core.exceptions import ExternalServiceException
 from app.modules.chatbot.mapper import to_chat_response
 from app.modules.chatbot.repository import LLMClient
 from app.modules.chatbot.schemas import ChatRequest, ChatResponse
+
+logger = logging.getLogger(__name__)
 
 CONTEXT = """[Contexte YouExpress] Société marocaine de livraison de colis. \
 Statuts dans l'ordre : créé (demande enregistrée), collecté (récupéré chez l'expéditeur), \
@@ -24,6 +29,8 @@ PLACEHOLDERS = {
 
 UNKNOWN_PLACEHOLDER = re.compile(r"\{\{[^}]+\}\}")
 
+UNAVAILABLE_MESSAGE = "Le chatbot est momentanément indisponible, veuillez réessayer plus tard"
+
 
 def fill_placeholders(text: str) -> str:
     for key, value in PLACEHOLDERS.items():
@@ -36,7 +43,37 @@ class ChatbotService:
         self.llm_client = llm_client
 
     async def ask(self, data: ChatRequest) -> ChatResponse:
-        reponse = await self.llm_client.chat(CONTEXT + data.question)
+        start = time.perf_counter()
+        try:
+            reponse = await self.llm_client.chat(CONTEXT + data.question)
+        except httpx.TimeoutException:
+            logger.error("Chatbot: timeout du LLM après %.1fs", time.perf_counter() - start)
+            raise ExternalServiceException(
+                "Le chatbot met trop de temps à répondre, veuillez réessayer"
+            ) from None
+        except httpx.ConnectError:
+            logger.error("Chatbot: LLM injoignable (%s)", self.llm_client.settings.LLM_API_URL)
+            raise ExternalServiceException(UNAVAILABLE_MESSAGE) from None
+        except httpx.HTTPStatusError as exc:
+            logger.error(
+                "Chatbot: le LLM a répondu %s sur %s",
+                exc.response.status_code,
+                exc.request.url,
+            )
+            raise ExternalServiceException(UNAVAILABLE_MESSAGE) from None
+        except (httpx.HTTPError, KeyError, ValueError) as exc:
+            logger.error("Chatbot: réponse LLM invalide (%s: %s)", type(exc).__name__, exc)
+            raise ExternalServiceException(UNAVAILABLE_MESSAGE) from None
+
+        if not reponse:
+            logger.error("Chatbot: réponse vide du LLM")
+            raise ExternalServiceException(UNAVAILABLE_MESSAGE)
+
+        logger.info(
+            "Chatbot: question traitée (%d caractères) en %.1fs",
+            len(data.question),
+            time.perf_counter() - start,
+        )
         return to_chat_response(data.question, fill_placeholders(reponse))
 
 
