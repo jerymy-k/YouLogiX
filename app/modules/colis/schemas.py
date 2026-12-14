@@ -50,3 +50,7 @@ class ColisUpdate(BaseModel):
     destinataire_id: int | None = Field(None, gt=0)
     zone_id: int | None = Field(None, gt=0)
     priorite: PrioriteColis | None = None
+
+
+class ColisAssign(BaseModel):
+    livreur_id: int = Field(..., gt=0, examples=[1])

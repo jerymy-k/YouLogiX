@@ -3,6 +3,13 @@ from fastapi import APIRouter, Depends, status
 from app.core.pagination import Page, PaginationParams
 from app.modules.colis.schemas import ColisCreate, ColisFilters, ColisResponse
 from app.modules.colis.service import ColisService, get_colis_service
+from app.modules.colis.schemas import (
+    ColisAssign,
+    ColisCreate,
+    ColisFilters,
+    ColisResponse,
+    ColisUpdate,
+)
 
 router = APIRouter(prefix="/colis", tags=["Colis"])
 
@@ -43,3 +50,12 @@ def update_colis(
 @router.delete("/{colis_id}", status_code=status.HTTP_204_NO_CONTENT, summary="Supprimer un colis")
 def delete_colis(colis_id: int, service: ColisService = Depends(get_colis_service)) -> None:
     service.delete(colis_id)
+
+
+@router.patch(
+    "/{colis_id}/assigner", response_model=ColisResponse, summary="Assigner un colis à un livreur"
+)
+def assign_colis(
+    colis_id: int, data: ColisAssign, service: ColisService = Depends(get_colis_service)
+) -> ColisResponse:
+    return service.assign(colis_id, data)

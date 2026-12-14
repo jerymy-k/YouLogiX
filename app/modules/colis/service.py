@@ -18,6 +18,14 @@ from app.modules.zone.repository import ZoneRepository
 from app.core.exceptions import ConflictException, NotFoundException
 from app.modules.colis.models import Colis, StatutColis
 from app.modules.colis.schemas import ColisCreate, ColisFilters, ColisResponse, ColisUpdate
+from app.modules.colis.schemas import (
+    ColisAssign,
+    ColisCreate,
+    ColisFilters,
+    ColisResponse,
+    ColisUpdate,
+)
+from app.modules.livreur.repository import LivreurRepository
 
 logger = logging.getLogger(__name__)
 
@@ -33,12 +41,14 @@ class ColisService:
         client_repository: ClientRepository,
         destinataire_repository: DestinataireRepository,
         zone_repository: ZoneRepository,
+        livreur_repository: LivreurRepository,
     ) -> None:
         self.repository = repository
         self.historique_repository = historique_repository
         self.client_repository = client_repository
         self.destinataire_repository = destinataire_repository
         self.zone_repository = zone_repository
+        self.livreur_repository = livreur_repository
 
     def _get_or_404(self, colis_id: int) -> Colis:
         colis = self.repository.get_by_id(colis_id)
@@ -124,6 +134,28 @@ class ColisService:
             raise
         logger.info("Colis supprimé: id=%s", colis_id)
 
+    def assign(self, colis_id: int, data: ColisAssign) -> ColisResponse:
+        colis = self._get_or_404(colis_id)
+        if colis.statut == StatutColis.LIVRE:
+            raise ConflictException(f"Colis {colis_id} déjà livré, affectation impossible")
+        if self.livreur_repository.get_by_id(data.livreur_id) is None:
+            raise NotFoundException(f"Livreur {data.livreur_id} introuvable")
+        ancien_livreur = colis.livreur_id
+        try:
+            colis = self.repository.update(colis, {"livreur_id": data.livreur_id})
+            self.repository.commit()
+        except Exception:
+            self.repository.rollback()
+            raise
+        self.repository.refresh(colis)
+        logger.info(
+            "Colis affecté: id=%s livreur=%s (ancien=%s)",
+            colis.id,
+            data.livreur_id,
+            ancien_livreur,
+        )
+        return to_colis_response(colis)
+
 
 def get_colis_service(db: Session = Depends(get_db)) -> ColisService:
     return ColisService(
@@ -132,4 +164,5 @@ def get_colis_service(db: Session = Depends(get_db)) -> ColisService:
         ClientRepository(db),
         DestinataireRepository(db),
         ZoneRepository(db),
+        LivreurRepository(db),
     )

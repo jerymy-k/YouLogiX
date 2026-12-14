@@ -17,3 +17,5 @@ dependencies = [
     "sqlalchemy>=2.1.10",
     "uvicorn[standard]>=0.56.0",
 ]
+[tool.ruff]
+line-length = 100
