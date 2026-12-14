@@ -9,6 +9,8 @@ from app.db.session import get_db
 
 from app.modules.zone.router import router as zone_router
 from app.modules.client.router import router as client_router
+from app.modules.destinataire.router import router as destinataire_router
+
 
 settings = get_settings()
 setup_logging()
@@ -17,6 +19,7 @@ app = FastAPI(title=settings.APP_NAME, version="0.1.0", debug=settings.DEBUG)
 register_exception_handlers(app)
 app.include_router(zone_router)
 app.include_router(client_router)
+app.include_router(destinataire_router)
 
 @app.get("/health", tags=["Health"])
 def health(db: Session = Depends(get_db)) -> dict[str, str]:
