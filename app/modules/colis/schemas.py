@@ -54,3 +54,8 @@ class ColisUpdate(BaseModel):
 
 class ColisAssign(BaseModel):
     livreur_id: int = Field(..., gt=0, examples=[1])
+
+
+class ColisStatutUpdate(BaseModel):
+    nouveau_statut: StatutColis = Field(..., examples=["collecté"])
+    livreur_id: int | None = Field(None, gt=0, description="Livreur qui effectue le changement")

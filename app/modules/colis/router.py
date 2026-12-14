@@ -10,6 +10,14 @@ from app.modules.colis.schemas import (
     ColisResponse,
     ColisUpdate,
 )
+from app.modules.colis.schemas import (
+    ColisAssign,
+    ColisCreate,
+    ColisFilters,
+    ColisResponse,
+    ColisStatutUpdate,
+    ColisUpdate,
+)
 
 router = APIRouter(prefix="/colis", tags=["Colis"])
 
@@ -59,3 +67,12 @@ def assign_colis(
     colis_id: int, data: ColisAssign, service: ColisService = Depends(get_colis_service)
 ) -> ColisResponse:
     return service.assign(colis_id, data)
+
+
+@router.patch(
+    "/{colis_id}/statut", response_model=ColisResponse, summary="Changer le statut d'un colis"
+)
+def change_statut_colis(
+    colis_id: int, data: ColisStatutUpdate, service: ColisService = Depends(get_colis_service)
+) -> ColisResponse:
+    return service.change_statut(colis_id, data)

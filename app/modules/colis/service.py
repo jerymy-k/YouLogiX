@@ -26,11 +26,31 @@ from app.modules.colis.schemas import (
     ColisUpdate,
 )
 from app.modules.livreur.repository import LivreurRepository
+from app.core.exceptions import (
+    ConflictException,
+    InvalidStatusTransitionException,
+    NotFoundException,
+)
+from app.modules.colis.schemas import (
+    ColisAssign,
+    ColisCreate,
+    ColisFilters,
+    ColisResponse,
+    ColisStatutUpdate,
+    ColisUpdate,
+)
 
 logger = logging.getLogger(__name__)
 
 EDITABLE_STATUTS = {StatutColis.CREE, StatutColis.COLLECTE, StatutColis.EN_STOCK}
 DELETABLE_STATUTS = {StatutColis.CREE}
+TRANSITIONS: dict[StatutColis, StatutColis | None] = {
+    StatutColis.CREE: StatutColis.COLLECTE,
+    StatutColis.COLLECTE: StatutColis.EN_STOCK,
+    StatutColis.EN_STOCK: StatutColis.EN_TRANSIT,
+    StatutColis.EN_TRANSIT: StatutColis.LIVRE,
+    StatutColis.LIVRE: None,
+}
 
 
 class ColisService:
@@ -153,6 +173,52 @@ class ColisService:
             colis.id,
             data.livreur_id,
             ancien_livreur,
+        )
+        return to_colis_response(colis)
+
+    def _resolve_livreur(self, colis: Colis, livreur_id: int | None) -> int | None:
+        if livreur_id is None:
+            return colis.livreur_id
+        if self.livreur_repository.get_by_id(livreur_id) is None:
+            raise NotFoundException(f"Livreur {livreur_id} introuvable")
+        if colis.livreur_id is not None and colis.livreur_id != livreur_id:
+            raise ConflictException(
+                f"Le colis {colis.id} est assigné au livreur {colis.livreur_id}"
+            )
+        return livreur_id
+
+    def change_statut(self, colis_id: int, data: ColisStatutUpdate) -> ColisResponse:
+        colis = self._get_or_404(colis_id)
+        ancien = colis.statut
+        attendu = TRANSITIONS[ancien]
+        if attendu is None or data.nouveau_statut != attendu:
+            suite = f"'{attendu.value}'" if attendu else "aucune (statut final)"
+            raise InvalidStatusTransitionException(
+                f"Transition '{ancien.value}' → '{data.nouveau_statut.value}' invalide. "
+                f"Transition autorisée : {suite}"
+            )
+        livreur_id = self._resolve_livreur(colis, data.livreur_id)
+        try:
+            colis = self.repository.update(colis, {"statut": data.nouveau_statut})
+            self.historique_repository.add(
+                HistoriqueStatut(
+                    colis_id=colis.id,
+                    ancien_statut=ancien,
+                    nouveau_statut=data.nouveau_statut,
+                    livreur_id=livreur_id,
+                )
+            )
+            self.repository.commit()
+        except Exception:
+            self.repository.rollback()
+            raise
+        self.repository.refresh(colis)
+        logger.info(
+            "Statut colis changé: id=%s %s -> %s livreur=%s",
+            colis.id,
+            ancien.value,
+            data.nouveau_statut.value,
+            livreur_id,
         )
         return to_colis_response(colis)
 
