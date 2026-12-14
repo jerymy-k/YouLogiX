@@ -32,3 +32,34 @@ app.include_router(chatbot_router)
 def health(db: Session = Depends(get_db)) -> dict[str, str]:
     db.execute(text("SELECT 1"))
     return {"status": "ok", "database": "connected"}
+
+
+DESCRIPTION = """
+API REST de **YouExpress** pour la gestion des livraisons de colis au Maroc.
+
+- Gestion des **clients expéditeurs**, **destinataires**, **livreurs** et **zones**
+- Cycle de vie des **colis** : créé → collecté → en stock → en transit → livré
+- **Historique** automatique de chaque création et changement de statut
+- **Chatbot** de support client basé sur un LLM fine-tuné
+
+Toutes les erreurs suivent le format `{"error": "...", "message": "..."}`.
+"""
+
+TAGS = [
+    {"name": "Zones", "description": "Zones de livraison (villes, codes postaux)"},
+    {"name": "Clients expéditeurs", "description": "Clients qui envoient des colis"},
+    {"name": "Destinataires", "description": "Personnes qui reçoivent les colis"},
+    {"name": "Livreurs", "description": "Livreurs et leur zone assignée"},
+    {"name": "Colis", "description": "Création, suivi, affectation et changement de statut"},
+    {"name": "Historique", "description": "Historique des statuts d'un colis"},
+    {"name": "Chatbot", "description": "Support client par IA"},
+    {"name": "Health", "description": "État de l'API et de la base de données"},
+]
+
+app = FastAPI(
+    title=settings.APP_NAME,
+    version="1.0.0",
+    description=DESCRIPTION,
+    openapi_tags=TAGS,
+    debug=settings.DEBUG,
+)

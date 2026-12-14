@@ -1,10 +1,11 @@
 from fastapi import APIRouter, Depends, Query, status
 
 from app.core.pagination import Page, PaginationParams
+from app.core.responses import NOT_FOUND, VALIDATION
 from app.modules.livreur.schemas import LivreurCreate, LivreurResponse, LivreurUpdate
 from app.modules.livreur.service import LivreurService, get_livreur_service
 
-router = APIRouter(prefix="/livreurs", tags=["Livreurs"])
+router = APIRouter(prefix="/livreurs", tags=["Livreurs"], responses={**NOT_FOUND, **VALIDATION})
 
 
 @router.post(

@@ -1,6 +1,7 @@
 from fastapi import APIRouter, Depends, status
 
 from app.core.pagination import Page, PaginationParams
+from app.core.responses import CONFLICT, NOT_FOUND, VALIDATION
 from app.modules.colis.schemas import (
     ColisAssign,
     ColisCreate,
@@ -14,7 +15,7 @@ from app.modules.colis.schemas import (
 )
 from app.modules.colis.service import ColisService, get_colis_service
 
-router = APIRouter(prefix="/colis", tags=["Colis"])
+router = APIRouter(prefix="/colis", tags=["Colis"], responses={**NOT_FOUND, **VALIDATION})
 
 
 @router.post(
@@ -40,23 +41,30 @@ def list_colis(
     return service.list(params, filters)
 
 
-from app.modules.colis.schemas import ColisCreate, ColisFilters, ColisResponse, ColisUpdate
-
-
-@router.patch("/{colis_id}", response_model=ColisResponse, summary="Modifier un colis")
+@router.patch(
+    "/{colis_id}", response_model=ColisResponse, summary="Modifier un colis", responses=CONFLICT
+)
 def update_colis(
     colis_id: int, data: ColisUpdate, service: ColisService = Depends(get_colis_service)
 ) -> ColisResponse:
     return service.update(colis_id, data)
 
 
-@router.delete("/{colis_id}", status_code=status.HTTP_204_NO_CONTENT, summary="Supprimer un colis")
+@router.delete(
+    "/{colis_id}",
+    status_code=status.HTTP_204_NO_CONTENT,
+    summary="Supprimer un colis",
+    responses=CONFLICT,
+)
 def delete_colis(colis_id: int, service: ColisService = Depends(get_colis_service)) -> None:
     service.delete(colis_id)
 
 
 @router.patch(
-    "/{colis_id}/assigner", response_model=ColisResponse, summary="Assigner un colis à un livreur"
+    "/{colis_id}/assigner",
+    response_model=ColisResponse,
+    summary="Assigner un colis à un livreur",
+    responses=CONFLICT,
 )
 def assign_colis(
     colis_id: int, data: ColisAssign, service: ColisService = Depends(get_colis_service)
@@ -65,7 +73,10 @@ def assign_colis(
 
 
 @router.patch(
-    "/{colis_id}/statut", response_model=ColisResponse, summary="Changer le statut d'un colis"
+    "/{colis_id}/statut",
+    response_model=ColisResponse,
+    summary="Changer le statut d'un colis",
+    responses=CONFLICT,
 )
 def change_statut_colis(
     colis_id: int, data: ColisStatutUpdate, service: ColisService = Depends(get_colis_service)

@@ -1,6 +1,7 @@
 from fastapi import APIRouter, Depends, Query, status
 
 from app.core.pagination import Page, PaginationParams
+from app.core.responses import CONFLICT, NOT_FOUND, VALIDATION
 from app.modules.destinataire.schemas import (
     DestinataireCreate,
     DestinataireResponse,
@@ -8,7 +9,9 @@ from app.modules.destinataire.schemas import (
 )
 from app.modules.destinataire.service import DestinataireService, get_destinataire_service
 
-router = APIRouter(prefix="/destinataires", tags=["Destinataires"])
+router = APIRouter(
+    prefix="/destinataires", tags=["Destinataires"], responses={**NOT_FOUND, **VALIDATION}
+)
 
 
 @router.post(
@@ -16,6 +19,7 @@ router = APIRouter(prefix="/destinataires", tags=["Destinataires"])
     response_model=DestinataireResponse,
     status_code=status.HTTP_201_CREATED,
     summary="Créer un destinataire",
+    responses=CONFLICT,
 )
 def create_destinataire(
     data: DestinataireCreate,
@@ -44,7 +48,10 @@ def get_destinataire(
 
 
 @router.patch(
-    "/{destinataire_id}", response_model=DestinataireResponse, summary="Modifier un destinataire"
+    "/{destinataire_id}",
+    response_model=DestinataireResponse,
+    summary="Modifier un destinataire",
+    responses=CONFLICT,
 )
 def update_destinataire(
     destinataire_id: int,
@@ -58,6 +65,7 @@ def update_destinataire(
     "/{destinataire_id}",
     status_code=status.HTTP_204_NO_CONTENT,
     summary="Supprimer un destinataire",
+    responses=CONFLICT,
 )
 def delete_destinataire(
     destinataire_id: int,
