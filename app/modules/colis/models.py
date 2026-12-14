@@ -1,9 +1,13 @@
 import enum
+from typing import TYPE_CHECKING
 
 from sqlalchemy import Enum, Float, ForeignKey, String
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db.base import Base
+
+if TYPE_CHECKING:
+    from app.modules.zone.models import Zone
 
 
 class StatutColis(str, enum.Enum):
@@ -49,3 +53,4 @@ class Colis(Base):
         server_default=PrioriteColis.NORMALE.value,
         index=True,
     )
+    zone: Mapped["Zone"] = relationship()

@@ -1,8 +1,8 @@
 from sqlalchemy import select
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, joinedload
 
 from app.core.pagination import PaginationParams, paginate
-from app.modules.colis.models import Colis
+from app.modules.colis.models import Colis, StatutColis
 from app.modules.colis.schemas import ColisFilters
 
 ALLOWED_SORT = {"id", "poids", "statut", "ville_destination", "zone_id", "priorite"}
@@ -50,3 +50,11 @@ class ColisRepository:
     def delete(self, colis: Colis) -> None:
         self.db.delete(colis)
         self.db.flush()
+
+    def list_by_livreur(
+        self, livreur_id: int, params: PaginationParams, statut: StatutColis | None = None
+    ) -> tuple[list[Colis], int]:
+        stmt = select(Colis).options(joinedload(Colis.zone)).where(Colis.livreur_id == livreur_id)
+        if statut is not None:
+            stmt = stmt.where(Colis.statut == statut)
+        return paginate(self.db, stmt, Colis, params, ALLOWED_SORT)

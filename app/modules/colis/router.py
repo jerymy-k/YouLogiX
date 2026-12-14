@@ -1,15 +1,6 @@
 from fastapi import APIRouter, Depends, status
 
 from app.core.pagination import Page, PaginationParams
-from app.modules.colis.schemas import ColisCreate, ColisFilters, ColisResponse
-from app.modules.colis.service import ColisService, get_colis_service
-from app.modules.colis.schemas import (
-    ColisAssign,
-    ColisCreate,
-    ColisFilters,
-    ColisResponse,
-    ColisUpdate,
-)
 from app.modules.colis.schemas import (
     ColisAssign,
     ColisCreate,
@@ -18,6 +9,7 @@ from app.modules.colis.schemas import (
     ColisStatutUpdate,
     ColisUpdate,
 )
+from app.modules.colis.service import ColisService, get_colis_service
 
 router = APIRouter(prefix="/colis", tags=["Colis"])
 

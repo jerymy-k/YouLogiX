@@ -2,6 +2,7 @@ from fastapi import Query
 from pydantic import BaseModel, ConfigDict, Field
 
 from app.modules.colis.models import PrioriteColis, StatutColis
+from app.modules.zone.schemas import ZoneResponse
 
 
 class ColisCreate(BaseModel):
@@ -59,3 +60,7 @@ class ColisAssign(BaseModel):
 class ColisStatutUpdate(BaseModel):
     nouveau_statut: StatutColis = Field(..., examples=["collecté"])
     livreur_id: int | None = Field(None, gt=0, description="Livreur qui effectue le changement")
+
+
+class ColisLivreurResponse(ColisResponse):
+    zone: ZoneResponse
